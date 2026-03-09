@@ -1,7 +1,8 @@
+"use client";
 interface HeaderProps {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
-  selectedCategory: string;
+  selectedCategory: string | undefined;
   handleSignOut: () => void;
   categories: { id: string; name: string; icon: string }[];
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import { auth } from "@/utils/auth";
-
+import { useSearchParams } from "next/navigation";
 interface SidebarProps {
   sidebarOpen: boolean;
   session: typeof auth.$Infer.Session;
   totalCount: number;
-  selectedCategory: string;
+  selectedCategory: string | undefined;
   categories: { id: string; name: string; icon: string }[];
-  setSelectedCategory: (category: string) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  router: any;
 }
 
 const Sidebar = ({
@@ -17,8 +18,17 @@ const Sidebar = ({
   totalCount,
   selectedCategory,
   categories,
-  setSelectedCategory,
+  router,
 }: SidebarProps) => {
+  const params = useSearchParams();
+
+  const setCategory = (category: string) => {
+    const newParams = new URLSearchParams(params);
+    newParams.set("category", category);
+
+    router.push(`/dashboard?${newParams.toString()}`);
+  };
+
   return (
     <aside
       className={`${sidebarOpen ? "w-64" : "w-20"} bg-white border-r border-border flex flex-col transition-all duration-300 fixed h-full z-20`}
@@ -61,7 +71,7 @@ const Sidebar = ({
           {categories.map((category) => (
             <button
               key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
+              onClick={() => setCategory(category.id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
                 selectedCategory === category.id
                   ? "bg-primary/10 text-primary"
