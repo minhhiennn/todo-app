@@ -1,19 +1,16 @@
 "use client";
 
-import { useQueryParam } from "@/hooks/use-query-param";
+import { deleteTodo, toggleTodo } from "@/lib/actions/todo-actions";
 import { Todo } from "@/types";
 import { categories } from "@/utils/common";
 
 interface ToDoListProps {
   todos: Todo[];
+  category: string | string[];
 }
 
-const ToDoList = ({ todos }: ToDoListProps) => {
-  const [selectedCategory] = useQueryParam("category", "all");
-
-  const toggleTodo = (id: string) => {};
-
-  const deleteTodo = (id: string) => {};
+const ToDoList = ({ todos, category: selectedCategory }: ToDoListProps) => {
+  console.log(selectedCategory);
 
   const filteredTodos =
     selectedCategory === "all"
@@ -57,7 +54,7 @@ const ToDoList = ({ todos }: ToDoListProps) => {
               }`}
             >
               <button
-                onClick={() => toggleTodo(todo.id)}
+                onClick={async () => await toggleTodo(todo.id)}
                 className={`shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
                   todo.completed
                     ? "bg-success border-success text-white"
@@ -101,7 +98,7 @@ const ToDoList = ({ todos }: ToDoListProps) => {
               </div>
 
               <button
-                onClick={() => deleteTodo(todo.id)}
+                onClick={async () => await deleteTodo(todo.id)}
                 className="shrink-0 w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
               >
                 <svg

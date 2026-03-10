@@ -2,35 +2,21 @@ import { getTodos } from "@/utils/todo";
 import { Todo } from "@/types";
 import ToDoList from "./ToDoList";
 import CreateTodoForm from "./CreateTodoForm.server";
+import ClearCompletedButton from "./ClearCompletedButton";
 
-export default async function Dashboard({ userId }: { userId: string }) {
-  // const [todos, setTodos] = useState<Todo[]>(todo);
-  // const [inputValue, setInputValue] = useState("");
-
-  // const addTodo = () => {
-  //   if (inputValue.trim() === "") return;
-
-  //   const newTodo: Todo = {
-  //     id: Date.now().toString(),
-  //     title: inputValue.trim(),
-  //     completed: false,
-  //     createdAt: new Date(),
-  //     // category: selectedCategory !== "all" ? selectedCategory : undefined,
-  //   };
-
-  //   setTodos([newTodo, ...todos]);
-  //   setInputValue("");
-  // };
-
-  // const clearCompleted = () => {
-  //   setTodos(todos.filter((todo) => !todo.completed));
-  // };
-
+export default async function Dashboard({
+  userId,
+  category,
+}: {
+  userId: string;
+  category: string | string[];
+}) {
   const todos = await getTodos(userId);
 
   console.log(todos);
 
-  const completedCount = todos.filter((t: Todo) => t.completed).length;
+  const completedTodos = todos.filter((t: Todo) => t.completed);
+  const completedCount = completedTodos.length;
   const totalCount = todos.length;
   const progress =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -140,32 +126,17 @@ export default async function Dashboard({ userId }: { userId: string }) {
       )}
 
       {/* Add Todo */}
-      <CreateTodoForm />
+      <CreateTodoForm userId={userId} category={category} />
 
       {/* Todo List */}
-      <ToDoList todos={todos} />
+      <ToDoList todos={todos} category={category} />
 
       {/* Clear Completed Button */}
       {completedCount > 0 && (
-        <div className="mt-6 flex justify-center">
-          <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-xl transition-all">
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-            Clear {completedCount} completed{" "}
-            {completedCount === 1 ? "task" : "tasks"}
-          </button>
-        </div>
+        <ClearCompletedButton
+          completedCount={completedCount}
+          completedTodos={completedTodos}
+        />
       )}
     </div>
   );

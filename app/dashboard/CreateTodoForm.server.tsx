@@ -1,27 +1,18 @@
-import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { createTodo } from "@/lib/actions/todo-actions";
 
-const CreateTodoForm = async () => {
-  async function addTodo(formData: FormData) {
-    "use server";
-
-    const title = formData.get("title");
-
-    console.log(title);
-
-    // await prisma.todo.create({
-    //   data: {
-    //     title: String(title),
-    //     userId: "123",
-    //   },
-    // });
-
-    // revalidatePath("/dashboard");
-  }
-
+const CreateTodoForm = async ({
+  userId,
+  category,
+}: {
+  userId: string;
+  category: string | string[];
+}) => {
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-border mb-6">
-      <form action={addTodo} className="flex gap-3">
+      <form
+        action={createTodo.bind(null, userId, category)}
+        className="flex gap-3"
+      >
         <input
           type="text"
           name="title"
